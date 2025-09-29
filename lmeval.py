@@ -212,7 +212,7 @@ def load_compressed_weights(
                 layer = model.get_submodule(layer_name.strip(" "))
                 orig_dtype = layer.weight.dtype
                 layer.weight.data = torch.load(
-                    os.path.join(compressed_weights_path, layer_name, f"{int(level)}.pth"),
+                    os.path.join(compressed_weights_path, layer_name, f"{int(float(level.strip()))}.pth"),
                     map_location=layer.weight.device,
                 ).to(orig_dtype)
     # Otherwise load uniform configuration
@@ -265,7 +265,7 @@ def cli_evaluate(args: Union[argparse.Namespace, None] = None) -> None:
         # Define new init
         def from_pretrained_overriden(*args, **kwargs):
             model = from_pretrained_orig(*args, **kwargs)
-            model = load_compressed_weights(model, sparse_weights_path, sparse_config_path, default_level)
+            model = load_compressed_weights(model, sparse_weights_path, sparse_config_path, 2)
             return model
 
     elif args.quant_weights_path:
@@ -318,6 +318,7 @@ def cli_evaluate(args: Union[argparse.Namespace, None] = None) -> None:
         else:
             tasks_list = args.tasks.split(",")
             task_names = utils.pattern_match(tasks_list, ALL_TASKS)
+
             for task in [task for task in tasks_list if task not in task_names]:
                 if os.path.isfile(task):
                     config = utils.load_yaml_config(task)

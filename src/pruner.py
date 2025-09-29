@@ -151,9 +151,12 @@ class FastOBCPruner:
             if self.verbose:
                 dist_utils.print_on_main(f"Pruning {handle_name}")
             # get sparsity levels
-            min_level = min(int(sparsity // (weights_diff / handle.W.numel())), num_levels)
-            max_level = min(int((1 - sparsity) // (weights_diff / handle.W.numel())), num_levels)
-            sparsities = [sparsity + l * weights_diff / handle.W.numel() for l in range(-min_level, max_level + 1)]
+            min_level = 8
+            max_level = 8
+            sparsities = [sparsity + l * weights_diff for l in range(-min_level, max_level + 1)]
+            # print(min_level)
+            # print(max_level)
+            # print(sparsities)
             sparse_weights = handle.prune(sparsities)
             if dist_utils.is_main():
                 for level, sparse_weight in enumerate(sparse_weights, start=-min_level):

@@ -12,6 +12,8 @@ from src.model_utils import get_hidden_size
 from src.pruner import FastOBCPruner
 
 
+
+
 def parse_args():
     parser = argparse.ArgumentParser(description="One-shot pruning with parallel OBC.")
     # Model params
@@ -95,7 +97,11 @@ def main():
     args = parse_args()
     # Distributed init
     if dist.is_available():
-        dist.init_process_group(backend="nccl", init_method="env://")
+        dist.init_process_group(
+            backend='nccl',
+            init_method='env://',
+        )
+
     world_size = dist_utils.get_world_size()
     rank = dist_utils.get_rank()
     # init device
@@ -144,8 +150,8 @@ def main():
     )
     # Prepare weight diff (if not defined)
     if not args.weights_diff:
-        hidden_size = get_hidden_size(model)
-        args.weights_diff = int(0.5 * min(args.sparsity, 1 - args.sparsity) / args.num_levels * hidden_size**2)
+        # hidden_size = get_hidden_size(model)
+        args.weights_diff = 0.45 / args.num_levels
     # Prepare save dir
     if dist_utils.is_main():
         os.makedirs(args.save_dir, exist_ok=True)

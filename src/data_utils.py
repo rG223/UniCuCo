@@ -64,7 +64,7 @@ def get_wikitext2(
 # Load and process FineWeb-Edu v2 dataset
 def get_fineweb_edu(num_tokens: int, sequence_length: int, tokenizer: AutoTokenizer, train: bool = True):
     print_on_main("Loading FineWeb-Edu v2")
-    dataset = load_dataset("HuggingFaceFW/fineweb-edu", "sample-10BT", split="train")
+    dataset = load_dataset('/mnt/data1/yerg/huggingface_cache/datasets/HuggingFaceFW___fineweb-edu/sample-10BT', split='train')
     tokens_to_load = num_tokens
     if train:
         dataset = dataset.select(range(dataset.num_rows//2))
@@ -98,23 +98,33 @@ def get_c4(
     print_on_main("Loading C4")
     if train:
         dataset = load_dataset(
-            "allenai/c4",
-            "default",
-            data_files={"train": "en/c4-train.00000-of-01024.json.gz"},
-            split="train",
-            revision="607bd4c8450a42878aa9ddc051a65a055450ef87",  # pin revision
+            "json",
+            data_files="/home/yerg/EvoPress/c4-train.00000-of-01024.json.gz",
+            split="train"
         )
+        # dataset = load_dataset(
+        #     "allenai/c4",
+        #     "default",
+        #     data_files={"train": "en/c4-train.00000-of-01024.json.gz"},
+        #     split="train",
+        #     revision="607bd4c8450a42878aa9ddc051a65a055450ef87",  # pin revision
+        # )
         data = []
         data_iter = iter(dataset)
         data = collect_samples_with_join(data_iter, tokenizer, num_samples, sequence_length)
     else:
         dataset = load_dataset(
-            "allenai/c4",
-            "default",
-            data_files={"validation": "en/c4-validation.00000-of-00008.json.gz"},
-            split="validation[:1100]",
-            revision="607bd4c8450a42878aa9ddc051a65a055450ef87",  # pin revision
+            "json",
+            data_files="/home/yerg/EvoPress/c4-validation.00000-of-00008.json.gz",
+            split="train[:1100]"
         )
+        # dataset = load_dataset(
+        #     "allenai/c4",
+        #     "default",
+        #     data_files={"validation": "en/c4-validation.00000-of-00008.json.gz"},
+        #     split="validation[:1100]",
+        #     revision="607bd4c8450a42878aa9ddc051a65a055450ef87",  # pin revision
+        # )
         test_tokens = tokenizer("\n\n".join(dataset["text"]), return_tensors="pt", add_special_tokens=False).input_ids
         test_samples = test_tokens.numel() // sequence_length
         data = []
@@ -135,11 +145,11 @@ def get_data(
         data = torch.load(data_name_or_path)[:num_tokens // sequence_length]  # load data
         data = [sample[:, :sequence_length] for sample in data]  # trim to sequence length
     elif data_name_or_path == "wikitext2":
-        data = get_wikitext2(num_tokens // sequence_length, sequence_length, tokenizer, train) 
+        data = get_wikitext2(num_tokens // sequence_length, sequence_length, tokenizer, train) # 
     elif data_name_or_path == "c4":
         data = get_c4(num_tokens // sequence_length, sequence_length, tokenizer, train)
     elif data_name_or_path == "fineweb_edu":
-        data = get_fineweb_edu(num_tokens, sequence_length, tokenizer, train)
+        data = get_fineweb_edu(num_tokens, sequence_length, tokenizer)
     else:
         print(data_name_or_path)
         raise ValueError("Unknown dataset.")

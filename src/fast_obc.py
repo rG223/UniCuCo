@@ -132,6 +132,8 @@ class FastOBC:
                     H_inv_cho_blk = H_inv_cho[c1:c2, c1:c2]
                     # 1) score computation
                     scores = w_blk**2 / H_inv_cho_blk.diag().reshape(1, -1) ** 2
+                    # print(f"scores shape: {scores.shape}, w_blk.numel(): {w_blk.numel()}")
+                    # print(f"Calculated k: {round(w_blk.numel() * sparsity)}")
                     thr, _ = torch.kthvalue(scores.view(-1), round(w_blk.numel() * sparsity))
                     mask = scores > thr
                     # 2) iterate over block
